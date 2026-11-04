@@ -1,4 +1,24 @@
 #pragma once
+
+enum recieveData_ret {
+    recieveData_SUCCESS = 0,
+    recieveData_CONNECTION_CLOSED = -1
+};
+
+enum getConnectionStatus_ret {
+    getConnectionStatus_GOOD = 0,
+    getConnectionStatus_NO_HOST = -1,
+    getConnectionStatus_ERR = -2,
+};
+
+namespace NARETURN {
+    const int OK = 0;
+    const int NO_NEW_DATA = -1;
+    const int CONN_CLOSED_BY_PEER = -2;
+    const int NO_CLIENT_ERR = -3;
+    const int ERR = -4;
+};
+
 #ifndef __linux__
 // Its Windows
 #define WIN32_LEAN_AND_MEAN
@@ -36,25 +56,6 @@ class NetClient {
 
     int sendData(const char*, int);
     int recieveData();
-};
-
-enum recieveData_ret {
-    recieveData_SUCCESS = 0,
-    recieveData_CONNECTION_CLOSED = -1
-};
-
-enum getConnectionStatus_ret {
-    getConnectionStatus_GOOD = 0,
-    getConnectionStatus_NO_HOST = -1,
-    getConnectionStatus_ERR = -2,
-};
-
-enum recieveData_err {
-    recieveData_OK = 0,
-    recieveData_NO_NEW_DATA = -1,
-    recieveData_CONN_CLOSED_BY_CLIENT_ERR = -2,
-    recieveData_NO_CLIENT_ERR = -3,
-    recieveData_ERR = -4,
 };
 
 // --------------------------------
@@ -118,6 +119,7 @@ class NetServerUDP {
 #include <arpa/inet.h>
 #include <netinet/in.h>
 #include <string>
+#include <vector>
 using namespace std;
 
 class NetClientUDP {
@@ -134,5 +136,41 @@ class NetClientUDP {
     int receive(char* buffer, int maxlen);
 };
 
+class NetServer {
+    vector<int> ClientSockets;
+    int serverSocket;
+    sockaddr_in serverAddress;
+
+   public:
+    NetServer() = default;
+    NetServer(int port);
+    ~NetServer();
+    int init(uint16_t listenPort, int maxConnections = 50); // Return 0 success, -1 fail
+
+    int acceptNewClient();  // Blocking call, return: -1 error, >= 0 ID of new accepted client
+    int recieveData(int clientSocket, char* buffer, int bufferSize); // Return from namespace NARETURN
+    int sendData(int clientSocket, const char* data, int len); // Return 0 success, -1 fail
+
+    void closeConnection(int);
+};
+
+class NetClient {
+    int clientSocket;
+
+   public:
+    NetClient(string address, int port);
+    NetClient();
+    ~NetClient();
+    int init(string address, int port);
+    void closeConnection();
+
+    bool isConnected();
+
+    int sendData(const char *data, int len); // Return >= 0 success, -1 fail
+    int recieveData(char *data, int maxLen); // Return from namespace NARETURN
+};
+
+#include "netagent_c_udp_linux.cpp"
+#include "netagent_s_linux.cpp"
 #include "netagent_c_linux.cpp"
 #endif

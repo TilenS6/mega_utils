@@ -1,32 +1,56 @@
 #include "netagent.h"
 
-NetClientUDP::NetClientUDP(int port, string ip) {
-    sockfd = socket(AF_INET, SOCK_DGRAM, 0);
-    if (sockfd < 0) {
-        cout << "UDP socket creation failed!\n";
-        return;
+NetClient::NetClient(string address, int port) {
+    if (init(address, port) == -1) {
+        cerr << "Failed to initialize client" << endl;
+    }
+}
+
+NetClient::~NetClient() {
+    closeConnection();
+}
+
+int NetClient::init(string address, int port) {
+    clientSocket = socket(AF_INET, SOCK_STREAM, 0);
+
+    if (clientSocket == -1) {
+        cerr << "Failed to create socket" << endl;
+        return -1;
     }
 
-    memset(&servaddr, 0, sizeof(servaddr));
-
-    // Fill server address info
-    servaddr.sin_family = AF_INET;                     // IPv4
-    servaddr.sin_port = htons(port);                   // Server port
-    servaddr.sin_addr.s_addr = inet_addr(ip.c_str());  // Server IP
-
-    socketlen = sizeof(servaddr);
+    sockaddr_in serverAddress;
+    serverAddress.sin_family = AF_INET;
+    serverAddress.sin_port = htons(port);
+    serverAddress.sin_addr.s_addr = address == "localhost" ? inet_addr("127.0.0.1") : inet_addr(address.c_str());
+    return connect(clientSocket, (struct sockaddr*)&serverAddress, sizeof(serverAddress));
 }
 
-NetClientUDP::~NetClientUDP() {
-    if (sockfd >= 0) close(sockfd);
+void NetClient::closeConnection() {
+    if (clientSocket != -1) {
+        close(clientSocket);
+        clientSocket = -1;
+    }
 }
 
-void NetClientUDP::send(const char* data, int len) {
-    sendto(sockfd, data, len, MSG_CONFIRM,
-           (const struct sockaddr*)&servaddr, sizeof(servaddr));
+bool NetClient::isConnected() {
+    if (clientSocket == -1) return false;
+    
+    int ret = send(clientSocket, nullptr, 0, MSG_NOSIGNAL);
+    return ret != -1 || errno != EPIPE;
 }
 
-int NetClientUDP::receive(char* buffer, int maxlen) {
-    return recvfrom(sockfd, buffer, maxlen, MSG_WAITALL,
-                    (struct sockaddr*)&servaddr, &socketlen);
+int NetClient::sendData(const char *data, int len) {
+    return send(clientSocket, data, len, 0);
+}
+
+int NetClient::recieveData(char *data, int maxLen) { // Return from namespace NARETURN
+    int recvlen = recv(clientSocket, data, maxLen, 0);
+    if (recvlen == -1) {
+        cerr << "Failed to receive data from server" << endl;
+        return NARETURN::ERR;
+    } else if (recvlen == 0) {
+        cerr << "Connection closed by server" << endl;
+        return NARETURN::CONN_CLOSED_BY_PEER;
+    }
+    return recvlen;
 }

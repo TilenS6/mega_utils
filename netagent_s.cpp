@@ -140,16 +140,16 @@ int NetServer::acceptNewClient() {
 int NetServer::recieveData(int clientId) {
     ClientConnection *s = ClientSockets.at_id(clientId);
     if (s == nullptr)
-        return recieveData_NO_CLIENT_ERR;
+        return NARETURN::NO_CLIENT_ERR;
 
     int iResult = recv(ClientSockets.at_id(clientId)->socket, ClientSockets.at_id(clientId)->recieved.data, MAX_BUF_LEN, 0);
 
     if (iResult == -1 && WSAGetLastError() == WSAEWOULDBLOCK)
-        return recieveData_NO_NEW_DATA;
+        return NARETURN::NO_NEW_DATA;
 
     if (iResult > 0) {
         ClientSockets.at_id(clientId)->recieved.len = iResult;
-        return recieveData_OK; // success
+        return NARETURN::OK; // success
     }
 
     // if (iResult == 0)
@@ -163,7 +163,7 @@ int NetServer::recieveData(int clientId) {
         closesocket(ClientSockets.at_id(clientId)->socket);
     }
     ClientSockets.remove_id(clientId);
-    return recieveData_CONN_CLOSED_BY_CLIENT_ERR;
+    return NARETURN::CONN_CLOSED_BY_PEER;
 }
 
 int NetServer::sendData(int clientId, const char *data, int len) {
@@ -173,7 +173,7 @@ int NetServer::sendData(int clientId, const char *data, int len) {
         std::cout << "NetServer::sendData failed with error: " << WSAGetLastError() << " (socket is from now on closed)" << std::endl;
         closesocket(ClientSockets.at_id(clientId)->socket);
         ClientSockets.remove_id(clientId);
-        return 1;
+        return -1;
     }
     return 0;
 }
