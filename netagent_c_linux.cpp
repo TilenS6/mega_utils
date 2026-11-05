@@ -43,7 +43,7 @@ int NetClient::sendData(const char *data, int len) {
     return send(clientSocket, data, len, 0);
 }
 
-int NetClient::recieveData(char *data, int maxLen) { // Return from namespace NARETURN
+int NetClient::receiveData(char *data, int maxLen) { // Return from namespace NARETURN
     int recvlen = recv(clientSocket, data, maxLen, 0);
     if (recvlen == -1) {
         cerr << "Failed to receive data from server" << endl;

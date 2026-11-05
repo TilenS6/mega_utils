@@ -3,7 +3,7 @@
 // Implementation: https://www.geeksforgeeks.org/cpp/socket-programming-in-cpp/
 
 NetServer::~NetServer() {
-    for (int clientSocket : ClientSockets) {
+    for (int clientSocket : clientSockets) {
         close(clientSocket);
     }
     close(serverSocket);
@@ -42,15 +42,17 @@ int NetServer::acceptNewClient() {
         cerr << "Failed to accept new client" << endl;
         return -1;
     }
+    clientSockets.push_back(clientSocket);
     return clientSocket;
 }
-int NetServer::recieveData(int clientSocket, char* buffer, int bufferSize) {
+int NetServer::receiveData(int clientSocket, char* buffer, int bufferSize) {
     memset(buffer, 0, bufferSize);
     int bytesReceived = recv(clientSocket, buffer, bufferSize, 0);
     if (bytesReceived == -1) {
         cerr << "Failed to receive data from client" << endl;
         return NARETURN::ERR;
     } else if (bytesReceived == 0) {
+        removeAndCloseClientSocket(clientSocket);   
         cerr << "Connection closed by client" << endl;
         return NARETURN::CONN_CLOSED_BY_PEER;
     }
@@ -60,6 +62,7 @@ int NetServer::recieveData(int clientSocket, char* buffer, int bufferSize) {
 int NetServer::sendData(int clientSocket, const char* data, int len) {
     int bytesSent = send(clientSocket, data, len, 0);
     if (bytesSent == -1) {
+        removeAndCloseClientSocket(clientSocket);     
         cerr << "Failed to send data to client" << endl;
         return NARETURN::CONN_CLOSED_BY_PEER;
     }
@@ -67,5 +70,17 @@ int NetServer::sendData(int clientSocket, const char* data, int len) {
 }
 
 void NetServer::closeConnection(int clientSocket) {
-    close(clientSocket);
+    removeAndCloseClientSocket(clientSocket);
+}
+
+void NetServer::removeAndCloseClientSocket(int clientSocket) {
+    auto it = std::find(clientSockets.begin(), clientSockets.end(), clientSocket);
+    if (it != clientSockets.end()) {
+        close(clientSocket);
+        clientSockets.erase(it);
+    }
+}
+
+bool NetServer::isConnected(int clientSocket) {
+    return std::find(clientSockets.begin(), clientSockets.end(), clientSocket) != clientSockets.end();
 }

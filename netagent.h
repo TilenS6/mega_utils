@@ -137,9 +137,10 @@ class NetClientUDP {
 };
 
 class NetServer {
-    vector<int> ClientSockets;
+    vector<int> clientSockets;
     int serverSocket;
     sockaddr_in serverAddress;
+    void removeAndCloseClientSocket(int clientSocket);
 
    public:
     NetServer() = default;
@@ -148,10 +149,11 @@ class NetServer {
     int init(uint16_t listenPort, int maxConnections = 50); // Return 0 success, -1 fail
 
     int acceptNewClient();  // Blocking call, return: -1 error, >= 0 ID of new accepted client
-    int recieveData(int clientSocket, char* buffer, int bufferSize); // Return from namespace NARETURN
+    int receiveData(int clientSocket, char* buffer, int bufferSize); // Return from namespace NARETURN, or >= 0 for number of bytes received
     int sendData(int clientSocket, const char* data, int len); // Return 0 success, -1 fail
 
     void closeConnection(int);
+    bool isConnected(int clientSocket);
 };
 
 class NetClient {
@@ -167,7 +169,7 @@ class NetClient {
     bool isConnected();
 
     int sendData(const char *data, int len); // Return >= 0 success, -1 fail
-    int recieveData(char *data, int maxLen); // Return from namespace NARETURN
+    int receiveData(char *data, int maxLen); // Return from namespace NARETURN
 };
 
 #include "netagent_c_udp_linux.cpp"
