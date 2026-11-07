@@ -56,7 +56,6 @@ int NetServer::receiveData(int clientSocket, char* buffer, int bufferSize) {
         cerr << "Connection closed by client" << endl;
         return NARETURN::CONN_CLOSED_BY_PEER;
     }
-    cout << "Message from client: " << buffer << endl;
     return bytesReceived;
 }
 int NetServer::sendData(int clientSocket, const char* data, int len) {

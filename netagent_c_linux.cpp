@@ -1,5 +1,7 @@
 #include "netagent.h"
 
+NetClient::NetClient() = default;
+
 NetClient::NetClient(string address, int port) {
     if (init(address, port) == -1) {
         cerr << "Failed to initialize client" << endl;

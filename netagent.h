@@ -39,7 +39,7 @@ namespace NARETURN {
 class NetClient;
 
 class NetClient {
-    SOCKET ConnectSocket;
+    SOCKET ConnectSocket = INVALID_SOCKET;
     int err;
 
    public:
@@ -157,7 +157,7 @@ class NetServer {
 };
 
 class NetClient {
-    int clientSocket;
+    int clientSocket = -1;
 
    public:
     NetClient(string address, int port);
