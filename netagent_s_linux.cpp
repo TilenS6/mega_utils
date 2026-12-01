@@ -3,10 +3,11 @@
 // Implementation: https://www.geeksforgeeks.org/cpp/socket-programming-in-cpp/
 
 NetServer::~NetServer() {
+    stopAccepting();
     for (int clientSocket : clientSockets) {
         close(clientSocket);
     }
-    close(serverSocket);
+    if (serverSocket >= 0) close(serverSocket);
 }
 NetServer::NetServer(int port) {
     init(port);
@@ -33,13 +34,24 @@ int NetServer::init(uint16_t listenPort, int maxConnections) {
         cerr << "Failed to listen on socket" << endl;
         return -1;
     }
+    accepting.store(true);
     return 0;
 }
 
+void NetServer::stopAccepting() {
+    if (accepting.exchange(false) && serverSocket >= 0)
+        shutdown(serverSocket, SHUT_RDWR);
+}
+
 int NetServer::acceptNewClient() {
+    if (!accepting.load()) return -1;
     int clientSocket = accept(serverSocket, nullptr, nullptr);
     if (clientSocket == -1) {
-        cerr << "Failed to accept new client" << endl;
+        if (accepting.load()) cerr << "Failed to accept new client" << endl;
+        return -1;
+    }
+    if (!accepting.load()) {
+        close(clientSocket);
         return -1;
     }
     clientSockets.push_back(clientSocket);

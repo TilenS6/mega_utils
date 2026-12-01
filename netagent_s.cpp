@@ -58,9 +58,11 @@ void NetServer::init() {
     if (iResult == SOCKET_ERROR) {
         std::cout << "NetServer::NetServer listen failed with error: " << WSAGetLastError() << std::endl;
         closesocket(ListenSocket);
+        ListenSocket = INVALID_SOCKET;
         WSACleanup();
         return;
     }
+    accepting.store(true);
 
     // v non-blocking mode
     unsigned long ul = 1;
@@ -83,6 +85,7 @@ void NetServer::init() {
 }
 
 NetServer::~NetServer() { // shutdown the connection since we're done
+    stopAccepting();
     while (ClientSockets.size() > 0) {
         int iResult = shutdown(ClientSockets.at_index(0)->socket, SD_SEND);
         if (iResult == SOCKET_ERROR) {
@@ -95,12 +98,22 @@ NetServer::~NetServer() { // shutdown the connection since we're done
         ClientSockets.remove_index(0);
     }
 
+    if (ListenSocket != INVALID_SOCKET) {
+        closesocket(ListenSocket);
+        ListenSocket = INVALID_SOCKET;
+    }
+
     // cleanup
     WSACleanup();
     std::cout << "NetServer shutdown completed\n";
 }
 
+void NetServer::stopAccepting() {
+    accepting.store(false);
+}
+
 int NetServer::acceptNewClient() {
+    if (!accepting.load()) return -1;
     ClientConnection tmp;
     // Accept a client socket
     tmp.socket = accept(ListenSocket, NULL, NULL);
@@ -111,6 +124,11 @@ int NetServer::acceptNewClient() {
         std::cout << "NetServer::acceptNewClient (accept) failed with error: " << WSAGetLastError() << std::endl;
         // closesocket(ListenSocket);
         // WSACleanup();
+        return -1;
+    }
+
+    if (!accepting.load()) {
+        closesocket(tmp.socket);
         return -1;
     }
 

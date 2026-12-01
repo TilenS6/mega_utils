@@ -1,5 +1,7 @@
 #pragma once
 
+#include <atomic>
+
 enum recieveData_ret {
     recieveData_SUCCESS = 0,
     recieveData_CONNECTION_CLOSED = -1
@@ -73,12 +75,14 @@ struct ClientConnection {
 };
 class NetServer {
     SOCKET ListenSocket = INVALID_SOCKET;
+    std::atomic<bool> accepting{false};
     FastCont<ClientConnection> ClientSockets;
 
    public:
     ~NetServer();
     void init();
 
+    void stopAccepting();
     int acceptNewClient();  // return: -1 no_new_connection/error,  >= 0 ID of new accepted client
     int recieveData(int);
     int sendData(int, const char*, int);
@@ -138,8 +142,9 @@ class NetClientUDP {
 
 class NetServer {
     vector<int> clientSockets;
-    int serverSocket;
+    int serverSocket = -1;
     sockaddr_in serverAddress;
+    std::atomic<bool> accepting{false};
     void removeAndCloseClientSocket(int clientSocket);
 
    public:
@@ -148,6 +153,7 @@ class NetServer {
     ~NetServer();
     int init(uint16_t listenPort, int maxConnections = 50); // Return 0 success, -1 fail
 
+    void stopAccepting();
     int acceptNewClient();  // Blocking call, return: -1 error, >= 0 ID of new accepted client
     int receiveData(int clientSocket, char* buffer, int bufferSize); // Return from namespace NARETURN, or >= 0 for number of bytes received
     int sendData(int clientSocket, const char* data, int len); // Return 0 success, -1 fail
