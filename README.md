@@ -14,17 +14,17 @@ MEGA_UTILS is **not just a utility collection... IT'S A REVOLUTION!**
 🔥 **EASY TO USE!** 🤩  
 
 A **single folder** packed with **punchy, high-impact utilities** for all your projects!  
-No crazy build systems, no Makefiles—just **raw power at your fingertips!**  
+No crazy build systems, no Makefiles - just **raw power at your fingertips!**  
 
 ## 💣 **FEATURES THAT HIT HARDER THAN A FREIGHT TRAIN!**  
 ✅ **Plug & Play:** Drop it in your project and GO! No setup!  
-✅ **Header Files of Doom:** `all_utils.h`, `sdl2_utils.h`, and more—USE ONLY WHAT YOU NEED!  
+✅ **Header Files of Doom:** `all_utils.h`, `sdl2_utils.h`, and more - USE ONLY WHAT YOU NEED!  
 ✅ **Synced Across Projects:** One submodule to **rule them all, update them all, and sync them all!**  
 ✅ **No Bloat, No Nonsense:** Just `.h` and `.cpp` files. Clean, mean, and ready to roll!  
 
 ## ⚔️ **HOW TO USE?** **(EASY LIKE A CLEAN RIGHT HOOK 🥊💥)**  
 
-❗ **Step 0:** Make sure you have ***SDL2***, ***SDL2 image***, ***SDL2 tff***, ***SDL2 mixer*** and ***nlohmann json*** (sprite.h) packages installed if you want to use them!
+❗ **Step 0:** Make sure you have ***SDL2***, ***SDL2 image***, ***SDL2 tff***, ***SDL2 mixer*** and ***nlohmann json*** (sprite.h) packages installed if you want to use them! Don't forget to use standard ***C++20*** (semaphores, used in work_queue.hpp)
 
 💾 **Step 1:** Clone this champion into your project include folder like a pro:  
 ```sh

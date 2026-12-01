@@ -18,3 +18,5 @@
 #include "profiler.h"
 #include "audio/audio.h"
 #include "audio/speech_sinthesys.h"
+#include "work_queue.hpp"
+#include "sqlite.hpp"
